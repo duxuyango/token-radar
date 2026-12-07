@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — Empirical Pre-Token Launch Valuation &amp; Farm Desk</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip-link" href="#main-view">Skip to dashboard</a>
+<div id="app" class="shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+          <circle cx="14" cy="14" r="11.5" stroke="#22d3ee" stroke-width="1.5" opacity="0.45"/>
+          <circle cx="14" cy="14" r="7" stroke="#22d3ee" stroke-width="1.4" opacity="0.75"/>
+          <line x1="14" y1="2.5" x2="14" y2="25.5" stroke="#22d3ee" stroke-width="1" opacity="0.3"/>
+          <line x1="2.5" y1="14" x2="25.5" y2="14" stroke="#22d3ee" stroke-width="1" opacity="0.3"/>
+          <path d="M14 14 L22 7.5" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2.4" fill="#22d3ee"/>
+          <circle cx="20.5" cy="9" r="2" fill="#34d399"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-row">
+          <h1 class="brand-title">TOKEN RADAR</h1>
+          <span class="badge badge-cyan" id="badge-version">empirical-range-v1</span>
+        </div>
+        <p class="brand-sub">Offline pre-token valuation ranges, peer-calibrated basis, uncertainty audit &amp; farm playbooks</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Dashboard views">
+      <button type="button" class="tab-btn active" data-tab="board" id="tab-board">Pre-Token Radar <span class="tab-count" id="count-board">0</span></button>
+      <button type="button" class="tab-btn" data-tab="comps" id="tab-comps">Live Peer Comps <span class="tab-count" id="count-comps">0</span></button>
+      <button type="button" class="tab-btn" data-tab="model" id="tab-model">Model &amp; Sandbox</button>
+    </nav>
+    <div class="meta-pills" id="meta-pills"></div>
+  </header>
+
+  <section class="kpi-strip" id="kpi-strip" aria-label="Summary metrics"></section>
+
+  <main id="main-view" class="workspace" tabindex="-1">
+    <section id="view-board" class="panel-view">
+      <div class="toolbar" id="filter-toolbar">
+        <div class="search-box">
+          <label for="f-search" class="sr-only">Search protocols</label>
+          <input id="f-search" type="search" placeholder="Search protocol, slug, category, or chain..." autocomplete="off">
+        </div>
+        <div class="seg-group" role="group" aria-label="Scope tier" id="f-tier">
+          <button type="button" class="seg-btn active" data-tier="all">All</button>
+          <button type="button" class="seg-btn" data-tier="watchlist">Watchlist ≥$50M</button>
+          <button type="button" class="seg-btn" data-tier="early">Early &lt;$50M</button>
+        </div>
+        <select id="f-category" aria-label="Filter by category"><option value="all">All Categories</option></select>
+        <select id="f-chain" aria-label="Filter by chain"><option value="all">All Chains</option></select>
+        <select id="f-confidence" aria-label="Filter by confidence">
+          <option value="all">All Confidence</option>
+          <option value="High">High Confidence</option>
+          <option value="Medium">Medium Confidence</option>
+          <option value="Low">Low Confidence</option>
+        </select>
+        <select id="f-momentum" aria-label="Filter by 7d TVL change">
+          <option value="all">Any 7d Δ</option>
+          <option value="positive">7d Growing (&gt;0%)</option>
+          <option value="fast">7d Surge (≥+5%)</option>
+          <option value="negative">7d Pullback (&lt;0%)</option>
+        </select>
+        <select id="f-sort" aria-label="Sort rows">
+          <option value="rank">Sort: Implied Mid ↓</option>
+          <option value="high">Sort: Bull Bound ↓</option>
+          <option value="tvl">Sort: TVL ↓</option>
+          <option value="growth">Sort: 7d Growth ↓</option>
+          <option value="uncertainty">Sort: Lowest Uncertainty ↑</option>
+          <option value="age">Sort: Longest Runway ↓</option>
+          <option value="multiple">Sort: Effective Multiple ↓</option>
+        </select>
+        <button type="button" class="btn-reset" id="btn-reset">Reset</button>
+      </div>
+
+      <div class="active-bar" id="active-bar"></div>
+
+      <div class="split-body" id="split-body">
+        <div class="table-pane">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-proto">Protocol &amp; Chain</th>
+                <th class="col-num">TVL</th>
+                <th class="col-num col-delta">7d Δ</th>
+                <th class="col-range">Implied Range (Low–Mid–High)</th>
+                <th class="col-unc">Uncertainty &amp; Basis</th>
+                <th class="col-farm">Farm Plan</th>
+              </tr>
+            </thead>
+            <tbody id="board-tbody"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" hidden>No protocols match the current filters. Reset filters to inspect all ranked candidates.</div>
+        </div>
+        <aside id="detail-drawer" class="detail-drawer" aria-label="Protocol detail" hidden></aside>
+      </div>
+    </section>
+
+    <section id="view-comps" class="panel-view" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Separated Live-Token Comparables</h2>
+          <p class="muted">Protocols recording a trading token in the sealed snapshot are never mixed into the pre-token board. Their real Market Cap / TVL ratios empirically calibrate the pre-token valuation ranges and category peer spreads.</p>
+        </div>
+        <div class="comps-controls">
+          <select id="c-category" aria-label="Filter live peers by category"><option value="all">All Categories</option></select>
+          <select id="c-sort" aria-label="Sort live peers">
+            <option value="mcap">Sort: Market Cap ↓</option>
+            <option value="tvl">Sort: TVL ↓</option>
+            <option value="ratio">Sort: MCAP/TVL ↓</option>
+          </select>
+        </div>
+      </div>
+      <div class="bench-grid" id="bench-grid"></div>
+      <div class="table-pane">
+        <table class="radar-table">
+          <thead>
+            <tr>
+              <th class="col-rank">#</th>
+              <th class="col-proto">Live Protocol</th>
+              <th>Category</th>
+              <th class="col-num">TVL</th>
+              <th class="col-num">Live Market Cap</th>
+              <th class="col-num">MCAP / TVL</th>
+              <th class="col-num">7d Δ</th>
+              <th>Chains</th>
+            </tr>
+          </thead>
+          <tbody id="comps-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-model" class="panel-view" hidden>
+      <div class="model-layout">
+        <div class="card">
+          <div class="card-head">
+            <h2>Live Valuation Parameter Sandbox</h2>
+            <button type="button" class="btn-reset" id="btn-model-reset">Restore Defaults</button>
+          </div>
+          <p class="muted">Adjust model parameters below to re-score all ranked pre-token protocols in real time. The exact same empirical shrinkage formula runs in Node.js (<code>lib/model.ts</code>) and in this page (<code>scoreProtocolClient</code>).</p>
+          <div class="slider-grid" id="slider-grid"></div>
+          <div class="sandbox-preview" id="sandbox-preview"></div>
+        </div>
+        <div class="card">
+          <h2>Methodology, Evidence &amp; Uncertainty Spec</h2>
+          <div class="spec-block">
+            <h3>1. Pre-Token Separation &amp; Coverage</h3>
+            <p>All 40 official watchlist protocols (TVL ≥ $50M, no token recorded) are covered as the floor, joined by 138 clean sub-$50M pre-token protocols (excluding CEXs, bridges, liquid/restaked wrappers, and versioned pools). All 416 protocols recording a token are strictly separated; 119 non-CEX live protocols with market cap serve as empirical comparables.</p>
+          </div>
+          <div class="spec-block">
+            <h3>2. Empirical Range Valuation Formula</h3>
+            <pre class="formula-box">shrunk_mult = exp( w * ln(cat_median) + (1 - w) * ln(global_median) )
+  where w = n_eff / (n_eff + k),  n_eff = n >= 2 ? n : 0
+
+effective_mult = shrunk_mult * scale_mult * growth_mult * maturity_mult * chain_mult
+  scale_mult    = clamp((tvl_usd / floor_usd)^(beta - 1), 0.50, 1.45)
+  growth_mult   = 1 + (clamp(change_7d ?? 0, -50, 100) / 100) * growth_weight
+  maturity_mult = 0.72 + (min(age_days ?? 300, 1095) / 1095) * 0.36
+  chain_mult    = 1 + min(0.12, 0.04 * ln(max(1, chains.length)))
+
+implied_mid  = round(tvl_usd * effective_mult)
+implied_low  = round(implied_mid * exp(-z * sigma_log))   [Bear / P25]
+implied_high = round(implied_mid * exp(+z * sigma_log))   [Bull / P75]</pre>
+          </div>
+          <div class="spec-block">
+            <h3>3. Uncertainty Decomposition &amp; Caveats</h3>
+            <p>Log-uncertainty <code>sigma_log</code> combines five orthogonal components in quadrature: (a) empirical within-category peer IQR dispersion, (b) comparable sample sparsity (<code>n</code> live peers), (c) 7d TVL volatility or unreported change, (d) protocol listing age or missing date, and (e) watchlist vs. sub-$50M early-tier launch dispersion.</p>
+            <p class="caveat-note">Data honesty: DefiLlama recording no token is not proof a protocol has none, and implied ranges reflect current snapshot fundamentals—never a prediction of whether or when a token launches.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footbar" id="footbar"></footer>
+</div>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
