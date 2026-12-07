@@ -1,4 +1,25 @@
+# Generated build output (reproducible from main.ts)
 out/
+
+# Transcripts & submission archives (for Make.fun only — never commit to GitHub)
 *.tar.gz
+transcripts*
+*.jsonl
+
+# Local secrets, wallets, keys, and environment files
+.env
+.env.*
+*keypair*.json
+*wallet*.json
+*.key
+*.pem
+
+# Local logs and databases
+*.log
+*.db
+*.db-wal
+*.db-shm
+
+# OS metadata
 .DS_Store
 Thumbs.db
