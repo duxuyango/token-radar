@@ -4,14 +4,17 @@
 [![rank](https://make.fun/badge/token-radar-01/duxuyango/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/duxuyango/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-Offline pre-token launch radar built from the sealed DefiLlama snapshot (`snapshot.json`). Ranks 178 clean pre-token protocols — covering all 40/40 official watchlist protocols (`TVL >= $50M`) plus 138 sub-`$50M` early candidates — using empirical peer-calibrated valuation ranges (`Bear P25 — Implied Mid P50 — Bull P75`), explicit formula basis and live peer comps, five-factor uncertainty decomposition, and chain-aware 6-step farm plans.
+Offline pre-token launch radar (`v2`) built solely from the sealed DefiLlama snapshot (`snapshot.json`). Audits all 758 protocols explicitly (`172` In Board = `40/40` official watchlist + `132` clean early `<$50M`, `416` Token Recorded, `145` Derivative/Infra, `25` Needs Review — zero padding), scores with a shared leak-free CV-validated Huber `log(TVL)` + Empirical Bayes category model (`dashboard/formula.js`), reports real out-of-sample errors & interval limitations, and generates fast Go/Skip operational decision cards.
 
-## Highlights
+## Model Evidence (Leak-Free CV, n = 119 Live Non-CEX Comps)
 
-- **Strict Pre-Token Separation**: Covers 100% of the official watchlist (40) and 138 clean sub-`$50M` pre-token protocols while isolating all 416 token-recording protocols (119 non-CEX live protocols with market cap calibrate the empirical benchmarks).
-- **Peer-Calibrated Valuation Ranges**: Computes category `MCAP/TVL` multiples via Empirical Bayes shrinkage (`n >= 2` threshold) combined with sub-linear TVL scale elasticity (`beta = 0.85`), winsorized 7d TVL momentum, pre-token operating runway, and multi-chain footprint.
-- **Transparent Evidence & Uncertainty**: Every protocol detail audit displays Bear / Mid / Bull dollar bounds, multiplier waterfall, named live peers from the same sealed snapshot, quantified uncertainty drivers (`sigma_log`, confidence tier), and an explicit data-honesty caveat.
-- **Zero-Network Static Dashboard**: Runs completely offline with zero external requests, includes sortable/filterable board, protocol audit drawer, `Live Peer Comps (119)` tab, and an interactive `Model & Sandbox` recalculation tab.
+| Model | 5-Fold MME | 5-Fold MLE | Listed-Date Grp MME | Listed-Date Grp MLE | Status |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| Simple TVL Baseline | 4.88x | 1.7704 | 4.91x | 1.7720 | Baseline |
+| v1 Model | 4.39x | 1.7089 | 3.80x | 1.7022 | Prior |
+| Robust `log(TVL)` [Huber] | 3.44x | 1.5644 | 3.25x | 1.5716 | Core |
+| **v2: Huber `log(TVL)` + Category (`n>=3, k=18`)** | **3.18x** | **1.5420** | **3.14x** | **1.5674** | **Selected** |
+| + 7d Growth / + Tracked Age / + Chain Count | 3.26x–3.51x | 1.5649–1.5709 | 3.30x–3.89x | 1.5743–1.6867 | Dropped |
 
 ## Run it
 
@@ -19,7 +22,7 @@ Offline pre-token launch radar built from the sealed DefiLlama snapshot (`snapsh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../token-radar-01-kit/input/snapshot.json
 ```
 
-Then open `out/dashboard/index.html` locally in any modern browser (requires Node.js 22.18+, standard library only, zero npm install).
+Then open `out/dashboard/index.html` locally in any browser (Node.js 22.18+, standard library only, zero network).
 
 ---
 

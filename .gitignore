@@ -3,6 +3,7 @@ out/
 
 # Transcripts & submission archives (for Make.fun only — never commit to GitHub)
 *.tar.gz
+*.bundle
 transcripts*
 *.jsonl
 

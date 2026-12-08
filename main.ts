@@ -81,8 +81,8 @@ if (!skipDossier) {
   });
   writeFileSync(join(outputDir, 'dossier.json'), dossierBytes);
   process.stdout.write(
-    `token-radar: scored ${board.length} pre-token protocols (${dataset.universe.watchlist_size} watchlist + ${dataset.universe.early_size} early; ${dataset.universe.live_comps_used} live comps)\n` +
-      `token-radar: wrote board.json, data.js, dashboard/ (${dashFiles.length} files, ${dashTotalBytes} bytes), screenshots/ (${shotFiles.length} images), dossier.json (${dossierBytes.length} bytes)\n`,
+    `token-radar v2: scored ${board.length} pre-token protocols (${dataset.audit_counts.watchlist} watchlist + ${dataset.audit_counts.early} early; ${dataset.audit_counts.total} audited, ${dataset.audit_counts.live_comps} live comps)\n` +
+      `token-radar v2: wrote board.json, data.js, dashboard/ (${dashFiles.length} files, ${dashTotalBytes} bytes), screenshots/ (${shotFiles.length} images), dossier.json (${dossierBytes.length} bytes)\n`,
   );
 } else {
   process.stdout.write(
